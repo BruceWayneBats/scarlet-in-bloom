@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c0a0f">
+  <meta name="description" content="Scarlet’s developer portfolio. Selected web projects and an interactive ASCII sakura drawn in Canvas.">
+  <meta property="og:title" content="Scarlet — Code in full bloom">
+  <meta property="og:description" content="Selected web projects and an interactive ASCII sakura by Scarlet.">
+  <meta property="og:type" content="website">
+  <title>Scarlet — Code in full bloom</title>
+  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbol-library" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 32 32"><path d="M16 2v28M2 16h28M6.1 6.1l19.8 19.8m0-19.8L6.1 25.9"/><circle cx="16" cy="16" r="5"/></symbol>
+    <symbol id="up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v15m-6-6 6 6 6-6"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54l-.02-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.15 1.73 1.15 1 .1 1.51 1.66 3.27 1.18.12-.73.39-1.22.71-1.5-2.5-.29-5.13-1.25-5.13-5.56 0-1.23.44-2.24 1.15-3.03-.11-.29-.5-1.43.11-2.98 0 0 .94-.3 3.09 1.15a10.75 10.75 0 0 1 5.63 0c2.15-1.45 3.08-1.15 3.08-1.15.61 1.55.22 2.69.11 2.98.72.79 1.15 1.8 1.15 3.03 0 4.32-2.64 5.27-5.15 5.55.4.35.76 1.03.76 2.08l-.02 2.86c0 .3.2.65.77.54A11.25 11.25 0 0 0 12 .75Z"/></symbol>
+  </svg>
+  <a class="skip" href="#main" data-i="skip">Skip to content</a>
+  <header class="header wrap" id="top">
+    <a class="wordmark" href="#top" aria-label="Scarlet">
+      <span class="brand-mark"><svg class="icon"><use href="#mark"/></svg></span>
+      SCARLET<span class="pink">.</span>
+    </a>
+    <nav aria-label="Main navigation" data-a="nav">
+      <a href="#work" data-i="navWork">Work</a>
+      <a href="#about" data-i="navAbout">About</a>
+      <button class="locale mono" type="button" data-locale aria-label="Switch to Russian" hidden>RU</button>
+    </nav>
+    <a class="header-contact mono" href="#contact"><span data-i="navContact">Get in touch</span><svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow mono"><span class="dot"></span><span data-i="heroLabel">SCARLET / CREATIVE DEVELOPER</span></p>
+        <h1 id="hero-title"><span data-i="heroFirst">Code in</span><em data-i="heroSecond">full bloom.</em></h1>
+        <p class="hero-intro" data-i="heroIntro">I build for the web, where clean engineering meets curious interfaces.</p>
+        <a class="primary-button mono" href="#work"><span data-i="heroLink">Explore my work</span><svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
+      </div>
+      <figure class="sakura" id="sakura" tabindex="-1">
+        <div class="instrument-grid" aria-hidden="true">
+          <span class="corner tl">+</span><span class="corner tr">+</span><span class="corner bl">+</span><span class="corner br">+</span>
+          <span class="ring outer-ring"></span><span class="ring middle-ring"></span><span class="ring inner-ring"></span>
+          <span class="axis x-axis"></span><span class="axis y-axis"></span>
+          <span class="kanji" lang="ja">桜</span>
+        </div>
+        <figcaption class="sakura-label mono"><span class="pink">FIG. 01</span> <span class="sakura-divider">/</span> PRUNUS SERRULATA</figcaption>
+        <span class="sakura-type mono" aria-hidden="true">ASCII <span>●</span> CANVAS 2D</span>
+        <img class="flower-fallback" alt="" src="./assets/sakura.jpg" width="620" height="512" fetchpriority="high">
+        <canvas id="flower" aria-hidden="true"></canvas>
+        <button class="flower-hit" type="button" aria-label="Scatter sakura petals" data-a="scatter" hidden></button>
+        <span class="sakura-hint mono" data-i="flowerHint" hidden>MOVE TO TILT / TAP TO SCATTER</span>
+        <button class="motion mono" type="button" aria-label="Pause animation" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#pause"/></svg>
+          <span data-motion-label>Pause</span>
+        </button>
+      </figure>
+    </section>
+
+    <section class="work wrap" id="work" aria-labelledby="work-title">
+      <div class="section-label mono"><span class="pink">01 /</span><span data-i="workLabel">PORTFOLIO</span></div>
+      <div class="section-heading">
+        <h2 id="work-title"><span data-i="workFirst">Selected</span> <em data-i="workSecond">work.</em></h2>
+        <p data-i="workIntro">Product websites, motion studies and experiments for the browser.</p>
+      </div>
+      <div class="projects">
+        <article class="project featured">
+          <a class="project-link" href="#sakura">
+            <div class="project-art art-sakura">
+              <div class="art-orbit" aria-hidden="true"></div>
+              <canvas id="flower-preview" width="610" height="330" aria-hidden="true"></canvas>
+              <span class="art-arrow art-arrow-up"><svg class="icon" aria-hidden="true"><use href="#down"/></svg></span>
+            </div>
+            <div class="project-meta">
+              <div><h3>Sakura Engine</h3><p data-i="sakuraDescription">A cherry blossom rendered in live ASCII.</p></div>
+              <span class="tag mono">CANVAS 2D</span>
+            </div>
+          </a>
+        </article>
+        <article class="project">
+          <a class="project-link" href="https://brucewaynebats.github.io/scarletflowdemo/">
+            <div class="project-art art-flow">
+              <div class="flow-artwork" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+              <span class="art-arrow"><svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></span>
+            </div>
+            <div class="project-meta">
+              <div><h3>ScarletFlow</h3><p data-i="flowDescription">A product site with an interactive calculator.</p></div>
+              <span class="tag mono">ASTRO</span>
+            </div>
+          </a>
+        </article>
+        <article class="project">
+          <a class="project-link" href="https://brucewaynebats.github.io/driada-demo-motion/">
+            <div class="project-art art-motion">
+              <div class="motion-artwork" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              <span class="art-arrow"><svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></span>
+            </div>
+            <div class="project-meta">
+              <div><h3>Driada Motion</h3><p data-i="driadaDescription">A web motion study built with Next.js.</p></div>
+              <span class="tag mono">NEXT.JS</span>
+            </div>
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <section class="about wrap" id="about" aria-labelledby="about-title">
+      <div class="section-label mono"><span class="pink">02 /</span><span data-i="aboutLabel">ABOUT</span></div>
+      <div class="about-grid">
+        <h2 id="about-title"><span data-i="aboutFirst">Hi, I’m</span> <em>Scarlet.</em></h2>
+        <div class="about-copy">
+          <p data-i="aboutCopy">I approach the web with an engineer’s curiosity. I like working with native browser APIs and finding the smallest bit of code that can make an interface feel alive.</p>
+          <ul class="stack mono" aria-label="Tools I use" data-a="stack">
+            <li>JavaScript</li><li>TypeScript</li><li>Astro</li><li>Next.js</li><li>Canvas 2D</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact wrap" id="contact" aria-labelledby="contact-title">
+      <div class="section-label mono"><span class="pink">03 /</span><span data-i="contactLabel">CONTACT</span></div>
+      <div class="contact-row">
+        <h2 id="contact-title"><span data-i="contactFirst">Let’s make</span> <em data-i="contactSecond">something.</em></h2>
+        <a class="primary-button mono" href="https://github.com/BruceWayneBats"><svg class="icon" aria-hidden="true"><use href="#github"/></svg><span data-i="contactLink">Find me on GitHub</span><svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>
+      </div>
+    </section>
+  </main>
+  <footer class="footer wrap mono"><span>© 2026 SCARLET</span><a href="#top"><span data-i="top">BACK TO TOP</span> ↑</a></footer>
+</body>
+</html>
