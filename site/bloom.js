@@ -13,6 +13,8 @@ function initBloom() {
   let visible = true;
   let frame = 0;
   let previous = 0;
+  let elapsed = 0;
+  let response = 0;
   let width = 0;
   let height = 0;
   let dpr = 1;
@@ -23,21 +25,27 @@ function initBloom() {
   function draw() {
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,width,height);
-    ctx.translate(width/2 + x*5,height/2 - 10 + y*4);
-    ctx.rotate(x*.025);
-    ctx.transform(1-Math.abs(x)*.025,y*.008,x*.018,1,0,0);
-    ctx.drawImage(sprite,-size/2,-size*.9/2,size,size*.9);
+    const sway = paused ? 0 : Math.sin(elapsed * 1.3);
+    const lift = paused ? 0 : Math.sin(elapsed * 1.7);
+    const scale = 1 + lift * .012 + response * .045;
+    ctx.translate(width / 2 + x * 12, height / 2 - 10 + y * 8 + lift * 3);
+    ctx.rotate(x * .075 + sway * .022);
+    ctx.transform(1 - Math.abs(x) * .045, y * .022, x * .04, 1, 0, 0);
+    ctx.scale(scale, scale);
+    ctx.drawImage(sprite, -size / 2, -size * .45, size, size * .9);
   }
   function tick(now) {
     frame = 0;
+    if (paused || !visible || document.hidden) { previous = 0; return; }
     const dt = previous ? Math.min((now-previous)/1000,.05) : .016;
     previous = now;
+    elapsed += dt;
+    response *= Math.exp(-dt * 3);
     const ease = 1-Math.exp(-dt*5);
     x += (targetX-x)*ease;
     y += (targetY-y)*ease;
     draw();
-    if (Math.abs(x-targetX)+Math.abs(y-targetY)>.001) schedule();
-    else previous=0;
+    schedule();
   }
   function schedule() {
     if (!paused && visible && !document.hidden && !frame) frame=requestAnimationFrame(tick);
@@ -59,12 +67,18 @@ function initBloom() {
     }
     draw();
   }
-  figure.addEventListener("pointermove",event=>{
+  function followPointer(event) {
     if(paused)return;
     const rect=figure.getBoundingClientRect();
     targetX=Math.max(-1,Math.min(1,(event.clientX-rect.left)/width*2-1));
     targetY=Math.max(-1,Math.min(1,(event.clientY-rect.top)/height*2-1));
     schedule();
+  }
+  figure.addEventListener("pointermove", followPointer);
+  canvas.addEventListener("pointerdown", event => {
+    if (paused) return;
+    followPointer(event);
+    response = 1;
   });
   figure.addEventListener("pointerleave",()=>{targetX=0;targetY=0;schedule()});
   function setPaused(value){
@@ -72,7 +86,7 @@ function initBloom() {
     toggle.dataset.paused=String(paused);
     window.updateMotionLabel?.();
     cancelAnimationFrame(frame);frame=0;previous=0;
-    if(paused){x=y=targetX=targetY=0;draw()}else schedule();
+    if(paused){response=x=y=targetX=targetY=0;draw()}else schedule();
   }
   toggle.addEventListener("click",()=>setPaused(!paused));
   reduce.addEventListener("change",event=>setPaused(event.matches));
