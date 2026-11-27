@@ -18,7 +18,19 @@ function initBloom() {
   let width = 0;
   let height = 0;
   let dpr = 1;
-  let sprite;
+  let atlas;
+  let tile;
+  let hovering = false;
+  const channel = value => Math.min(255, Math.round(value / 16) * 16);
+  const glyphs = window.sakuraPoints.map(([col, row, r, g, b, bit]) => ({
+    col, row, bit,
+    color: `rgb(${channel(r*2.6)},${channel(g*2.3)},${channel(b*2.5)})`,
+    phase: col * .16 + row * .24,
+    radius: Math.hypot(col - 56, (row - 33) * 1.7)
+  }));
+  const colors = [...new Set(glyphs.map(glyph => glyph.color))];
+  const palette = new Map(colors.map((color, index) => [color, index]));
+  for (const glyph of glyphs) glyph.index = palette.get(glyph.color);
   let size = 0;
   let x = 0, y = 0, targetX = 0, targetY = 0;
 
@@ -32,7 +44,22 @@ function initBloom() {
     ctx.rotate(x * .075 + sway * .022);
     ctx.transform(1 - Math.abs(x) * .045, y * .022, x * .04, 1, 0, 0);
     ctx.scale(scale, scale);
-    ctx.drawImage(sprite, -size / 2, -size * .45, size, size * .9);
+    const cell = size / 112;
+    const amplitude = paused ? 0 : cell * (.85 + response * .65);
+    for (const glyph of glyphs) {
+      const localX = (glyph.col + .5) * cell - size / 2;
+      const localY = (glyph.row + .5) * size * .9 / 61 - size * .45;
+      const proximity = hovering ? Math.max(0, 1 - Math.hypot(localX - x * width / 2, localY - y * height / 2) / (size * .25)) : 0;
+      const wave = Math.sin(glyph.phase - elapsed * 2.8);
+      const ripple = Math.cos(glyph.radius * .23 - elapsed * 3.2);
+      const dx = amplitude * wave * (1 + proximity);
+      const dy = amplitude * ripple * (.7 + proximity);
+      const bit = !paused && wave > .65 ? 1 - glyph.bit : glyph.bit;
+      const slot = glyph.index * 2 + bit;
+      const extent = tile / dpr;
+      ctx.drawImage(atlas, (slot % 128) * tile, Math.floor(slot / 128) * tile, tile, tile,
+        localX + dx - extent / 2, localY + dy - extent / 2, extent, extent);
+    }
   }
   function tick(now) {
     frame = 0;
@@ -55,20 +82,27 @@ function initBloom() {
     width=rect.width; height=rect.height; dpr=Math.min(devicePixelRatio||1,2);
     canvas.width=Math.round(width*dpr); canvas.height=Math.round(height*dpr);
     size=Math.min(width*.96,(height-35)/.9);
-    sprite=document.createElement("canvas");
-    sprite.width=Math.round(size*dpr); sprite.height=Math.round(size*.9*dpr);
-    const ink=sprite.getContext("2d");
-    ink.scale(dpr,dpr);
-    ink.font=`bold ${size/112*1.55}px monospace`;
-    ink.textAlign="center"; ink.textBaseline="middle";
-    for(const [col,row,r,g,b,bit] of window.sakuraPoints){
-      ink.fillStyle=`rgb(${Math.min(255,r*2.6)},${Math.min(255,g*2.3)},${Math.min(255,b*2.5)})`;
-      ink.fillText(String(bit),(col+.5)*size/112,(row+.5)*size*.9/61);
-    }
+    // Cache both digits in every petal colour so animation only moves bitmap glyphs.
+    tile = Math.ceil(size / 112 * 2 * dpr) + 2;
+    atlas = document.createElement("canvas");
+    atlas.width = tile * 128;
+    atlas.height = tile * Math.ceil(colors.length * 2 / 128);
+    const ink = atlas.getContext("2d");
+    ink.font = `bold ${size / 112 * 1.55 * dpr}px monospace`;
+    ink.textAlign = "center";
+    ink.textBaseline = "middle";
+    colors.forEach((color, index) => {
+      ink.fillStyle = color;
+      for (let bit = 0; bit < 2; bit++) {
+        const slot = index * 2 + bit;
+        ink.fillText(String(bit), (slot % 128 + .5) * tile, (Math.floor(slot / 128) + .5) * tile);
+      }
+    });
     draw();
   }
   function followPointer(event) {
     if(paused)return;
+    hovering = true;
     const rect=figure.getBoundingClientRect();
     targetX=Math.max(-1,Math.min(1,(event.clientX-rect.left)/width*2-1));
     targetY=Math.max(-1,Math.min(1,(event.clientY-rect.top)/height*2-1));
@@ -80,7 +114,7 @@ function initBloom() {
     followPointer(event);
     response = 1;
   });
-  figure.addEventListener("pointerleave",()=>{targetX=0;targetY=0;schedule()});
+  figure.addEventListener("pointerleave",()=>{hovering=false;targetX=0;targetY=0;schedule()});
   function setPaused(value){
     paused=value;
     toggle.dataset.paused=String(paused);
