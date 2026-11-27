@@ -183,3 +183,6 @@ h2 em{font-size:1.13em;letter-spacing:-.052em;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
 }
+
+.flower-fallback{font:clamp(4px,.63vw,10px)/1.25 monospace;color:var(--pink);width:auto;mix-blend-mode:normal;opacity:1;white-space:pre;margin:0}
+@media(max-width:700px){.flower-fallback{font-size:clamp(3px,1vw,7px)}}

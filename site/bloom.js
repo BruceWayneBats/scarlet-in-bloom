@@ -1,5 +1,5 @@
-const glyphs = [".", ":", "+", "*", "x", "o", "s", "O", "%", "#", "@"];
-const drifting = ["+", ".", "*", "x", ":"];
+
+const drifting = ["0", "1"];
 const mono = '"Plex Mono", monospace';
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -9,49 +9,27 @@ function hash(x, y) {
 }
 
 function flowerSprite(photo, width, density, dpr) {
-  const aspect = photo.naturalHeight / photo.naturalWidth;
-  const height = width * aspect;
-  const rows = Math.round(density * aspect * 0.62);
-  const sample = document.createElement("canvas");
-  sample.width = density;
-  sample.height = rows;
-  const sampler = sample.getContext("2d", { willReadFrequently: true });
-  sampler.drawImage(photo, 0, 0, density, rows);
-  const pixels = sampler.getImageData(0, 0, density, rows).data;
-
+  const height = width * 512 / 620;
   const sprite = document.createElement("canvas");
   sprite.width = Math.round(width * dpr);
   sprite.height = Math.round(height * dpr);
   const ctx = sprite.getContext("2d");
-  const stepX = width / density;
-  const stepY = height / rows;
   ctx.scale(dpr, dpr);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = `${stepY * 1.01}px ${mono}`;
-
-  for (let y = 0; y < rows; y += 1) {
-    for (let x = 0; x < density; x += 1) {
-      const offset = (y * density + x) * 4;
-      const r = pixels[offset];
-      const g = pixels[offset + 1];
-      const b = pixels[offset + 2];
-      if (r + g + b < 62) continue;
-
-      const light = (r * 0.26 + g * 0.52 + b * 0.22) / 255;
-      const noise = hash(x, y);
-      const ink = clamp((light - 0.06) * 1.28, 0.05, 1);
-      const alpha = clamp(0.34 + light + noise * 0.18, 0.28, 1);
-      const gold = g > b * 1.1 && r > b * 1.45;
-      const red = Math.round(clamp(136 + ink * 137 + r * 0.14, 0, 255));
-      const green = Math.round(clamp((gold ? 85 : 28) + ink * 198 + g * 0.17, 0, 255));
-      const blue = Math.round(clamp((gold ? 65 : 102) + ink * 139 + b * 0.11, 0, 255));
-      const glyph = glyphs[clamp(Math.floor(ink * 10 + noise * 4 - 1), 0, glyphs.length - 1)];
-      ctx.fillStyle = `rgba(${red},${green},${blue},${alpha})`;
-      ctx.fillText(glyph, (x + 0.5) * stepX, (y + 0.5) * stepY);
-    }
+  const size = height / 44;
+  ctx.font = `${size}px ${mono}`;
+  const points = window.sakuraPoints.map(([x,y,r,g,b,bit]) => ({
+    x: (x + .5) * width / 84 - width / 2,
+    y: (y + .5) * height / 44 - height / 2,
+    color: `rgb(${Math.min(255,r+50)},${Math.min(255,g+25)},${Math.min(255,b+35)})`,
+    bit: String(bit)
+  }));
+  for (const point of points) {
+    ctx.fillStyle = point.color;
+    ctx.fillText(point.bit, point.x + width / 2, point.y + height / 2);
   }
-  return { sprite, width, height };
+  return {sprite, width, height, points, size};
 }
 
 function drawPreview(photo, preview) {
@@ -62,7 +40,7 @@ function drawPreview(photo, preview) {
   ctx.drawImage(piece.sprite, -piece.width / 2, -piece.height / 2, piece.width, piece.height);
 }
 
-export async function initBloom(onPauseChange) {
+async function initBloom(onPauseChange) {
   const canvas = document.querySelector("#flower");
   const figure = canvas.closest("figure");
   const motion = figure.querySelector(".motion");
@@ -73,7 +51,7 @@ export async function initBloom(onPauseChange) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   if (!ctx) return;
 
-  await Promise.all([photo.decode(), document.fonts.load('12px "Plex Mono"')]);
+
   drawPreview(photo, document.querySelector("#flower-preview"));
 
   let paused = reduce.matches;
@@ -100,10 +78,24 @@ export async function initBloom(onPauseChange) {
 
     ctx.save();
     ctx.translate(centerX, centerY);
-    ctx.rotate(-0.17 + pointer.x * 0.115 + sway * 0.018);
+    ctx.rotate(-0.17 + pointer.x * 0.24 + sway * 0.018);
     ctx.transform(1 - Math.abs(pointer.x) * 0.12, pointer.y * 0.035, pointer.x * 0.08, 1, 0, 0);
     ctx.scale(bloomPulse, bloomPulse);
-    ctx.drawImage(flower.sprite, -flower.width / 2, -flower.height / 2, flower.width, flower.height);
+    ctx.font = `${flower.size}px ${mono}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const point of flower.points) {
+      const dx = point.x - pointer.x * width * .5;
+      const dy = point.y - pointer.y * height * .5;
+      const distance = Math.hypot(dx, dy) || 1;
+      const force = pointer.active ? Math.max(0, 1 - distance / 110) * 48 : 0;
+      const explosion = burstLight * 180;
+      const angle = Math.atan2(point.y, point.x);
+      ctx.fillStyle = point.color;
+      ctx.fillText(point.bit,
+        point.x + dx / distance * force + Math.cos(angle) * explosion,
+        point.y + dy / distance * force + Math.sin(angle) * explosion);
+    }
     ctx.restore();
 
     ctx.textAlign = "center";
@@ -134,7 +126,7 @@ export async function initBloom(onPauseChange) {
     const easing = 1 - Math.exp(-dt * 6);
     pointer.x += (pointer.targetX - pointer.x) * easing;
     pointer.y += (pointer.targetY - pointer.y) * easing;
-    burstLight *= Math.exp(-dt * 5);
+    burstLight *= Math.exp(-dt * 2);
 
     for (const petal of petals) {
       petal.x += petal.vx * dt;
@@ -206,12 +198,14 @@ export async function initBloom(onPauseChange) {
   }
 
   figure.addEventListener("pointermove", (event) => {
-    if (paused || event.pointerType === "touch") return;
+    if (paused) return;
+    pointer.active = true;
     const rect = canvas.getBoundingClientRect();
     pointer.targetX = clamp((event.clientX - rect.left) / width * 2 - 1, -1, 1);
     pointer.targetY = clamp((event.clientY - rect.top) / height * 2 - 1, -1, 1);
   });
   figure.addEventListener("pointerleave", () => {
+    pointer.active = false;
     pointer.targetX = 0;
     pointer.targetY = 0;
   });

@@ -1,4 +1,4 @@
-import { initBloom } from "./bloom.js";
+
 
 const russian = {
   skip: "К содержанию",
